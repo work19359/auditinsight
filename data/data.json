@@ -1,0 +1,354 @@
+{
+  "transactions": [
+    {
+      "transactionId": "TX1001",
+      "vendor": "ABC Consulting Group",
+      "amount": 48500.00,
+      "riskLevel": "high",
+      "flagReason": "Amount exceeds approval threshold"
+    },
+    {
+      "transactionId": "TX1002",
+      "vendor": "Global IT Solutions",
+      "amount": 12200.00,
+      "riskLevel": "medium",
+      "flagReason": "Duplicate invoice detected"
+    },
+    {
+      "transactionId": "TX1003",
+      "vendor": "Metro Supplies Inc",
+      "amount": 6700.00,
+      "riskLevel": "high",
+      "flagReason": "Unusual vendor - first time transaction"
+    },
+    {
+      "transactionId": "TX1004",
+      "vendor": "TechCorp International",
+      "amount": 2350.00,
+      "riskLevel": "low",
+      "flagReason": "Normal recurring expense"
+    },
+    {
+      "transactionId": "TX1005",
+      "vendor": "Premier Logistics LLC",
+      "amount": 15750.00,
+      "riskLevel": "medium",
+      "flagReason": "Unusual time pattern - weekend transaction"
+    },
+    {
+      "transactionId": "TX1006",
+      "vendor": "Coastal Trading Co",
+      "amount": 89200.00,
+      "riskLevel": "high",
+      "flagReason": "Amount exceeds threshold by 78%"
+    },
+    {
+      "transactionId": "TX1007",
+      "vendor": "Sunrise Enterprises",
+      "amount": 3450.00,
+      "riskLevel": "low",
+      "flagReason": "Approved vendor - standard purchase"
+    },
+    {
+      "transactionId": "TX1008",
+      "vendor": "Quantum Systems",
+      "amount": 28400.00,
+      "riskLevel": "medium",
+      "flagReason": "New vendor with large initial order"
+    },
+    {
+      "transactionId": "TX1009",
+      "vendor": "Harbor Consulting",
+      "amount": 52300.00,
+      "riskLevel": "high",
+      "flagReason": "Suspicious pattern - rapid succession"
+    },
+    {
+      "transactionId": "TX1010",
+      "vendor": "Metro Supplies Inc",
+      "amount": 1850.00,
+      "riskLevel": "low",
+      "flagReason": "Recurring monthly expense"
+    },
+    {
+      "transactionId": "TX1011",
+      "vendor": "Apex Financial Services",
+      "amount": 127500.00,
+      "riskLevel": "high",
+      "flagReason": "Critical threshold exceeded"
+    },
+    {
+      "transactionId": "TX1012",
+      "vendor": "BrightStar Marketing",
+      "amount": 8750.00,
+      "riskLevel": "medium",
+      "flagReason": "Unusual spending pattern"
+    },
+    {
+      "transactionId": "TX1013",
+      "vendor": "Coastal Trading Co",
+      "amount": 3200.00,
+      "riskLevel": "low",
+      "flagReason": "Regular supplier payment"
+    },
+    {
+      "transactionId": "TX1014",
+      "vendor": "DataCore Systems",
+      "amount": 45600.00,
+      "riskLevel": "high",
+      "flagReason": "Vendor flagged in watchlist"
+    },
+    {
+      "transactionId": "TX1015",
+      "vendor": "Elite Consulting Partners",
+      "amount": 18900.00,
+      "riskLevel": "medium",
+      "flagReason": "Multiple invoices same day"
+    },
+    {
+      "transactionId": "TX1016",
+      "vendor": "Fresh Foods Distribution",
+      "amount": 4200.00,
+      "riskLevel": "low",
+      "flagReason": "Standard procurement"
+    },
+    {
+      "transactionId": "TX1017",
+      "vendor": "Global IT Solutions",
+      "amount": 33500.00,
+      "riskLevel": "high",
+      "flagReason": "Unauthorized vendor change"
+    },
+    {
+      "transactionId": "TX1018",
+      "vendor": "Horizon Logistics",
+      "amount": 12850.00,
+      "riskLevel": "medium",
+      "flagReason": "Overnight shipping anomaly"
+    },
+    {
+      "transactionId": "TX1019",
+      "vendor": "Innovate Tech Ltd",
+      "amount": 5600.00,
+      "riskLevel": "low",
+      "flagReason": "Software subscription renewal"
+    },
+    {
+      "transactionId": "TX1020",
+      "vendor": "J&K Manufacturing",
+      "amount": 94300.00,
+      "riskLevel": "high",
+      "flagReason": "Price variance > 40%"
+    },
+    {
+      "transactionId": "TX1021",
+      "vendor": "Keller Associates",
+      "amount": 21450.00,
+      "riskLevel": "medium",
+      "flagReason": "Missing purchase order"
+    },
+    {
+      "transactionId": "TX1022",
+      "vendor": "Liberty Supplies",
+      "amount": 3780.00,
+      "riskLevel": "low",
+      "flagReason": "Office supplies - routine"
+    },
+    {
+      "transactionId": "TX1023",
+      "vendor": "Metro Supplies Inc",
+      "amount": 12900.00,
+      "riskLevel": "high",
+      "flagReason": "Quantity mismatch detected"
+    },
+    {
+      "transactionId": "TX1024",
+      "vendor": "NexGen Solutions",
+      "amount": 67250.00,
+      "riskLevel": "high",
+      "flagReason": "Split payment avoidance"
+    },
+    {
+      "transactionId": "TX1025",
+      "vendor": "OmniCorp Industries",
+      "amount": 8450.00,
+      "riskLevel": "medium",
+      "flagReason": "Contract expiration pending"
+    },
+    {
+      "transactionId": "TX1026",
+      "vendor": "Premier Logistics LLC",
+      "amount": 5200.00,
+      "riskLevel": "low",
+      "flagReason": "Standard shipping charges"
+    },
+    {
+      "transactionId": "TX1027",
+      "vendor": "Quantum Systems",
+      "amount": 187500.00,
+      "riskLevel": "high",
+      "flagReason": "Emergency approval bypass"
+    },
+    {
+      "transactionId": "TX1028",
+      "vendor": "Rapid Tech Services",
+      "amount": 23400.00,
+      "riskLevel": "medium",
+      "flagReason": "Non-standard billing cycle"
+    },
+    {
+      "transactionId": "TX1029",
+      "vendor": "Sunrise Enterprises",
+      "amount": 1890.00,
+      "riskLevel": "low",
+      "flagReason": "Maintenance contract"
+    },
+    {
+      "transactionId": "TX1030",
+      "vendor": "TechCorp International",
+      "amount": 45600.00,
+      "riskLevel": "high",
+      "flagReason": "Suspicious IP address location"
+    },
+    {
+      "transactionId": "TX1031",
+      "vendor": "United Consulting Group",
+      "amount": 97300.00,
+      "riskLevel": "high",
+      "flagReason": "No competitive bidding"
+    },
+    {
+      "transactionId": "TX1032",
+      "vendor": "Velocity Solutions",
+      "amount": 14650.00,
+      "riskLevel": "medium",
+      "flagReason": "Late night transaction"
+    },
+    {
+      "transactionId": "TX1033",
+      "vendor": "Western Distributors",
+      "amount": 6720.00,
+      "riskLevel": "low",
+      "flagReason": "Quarterly purchase"
+    },
+    {
+      "transactionId": "TX1034",
+      "vendor": "Xcel Energy Partners",
+      "amount": 53400.00,
+      "riskLevel": "high",
+      "flagReason": "Vendor address mismatch"
+    },
+    {
+      "transactionId": "TX1035",
+      "vendor": "York Financial Group",
+      "amount": 28900.00,
+      "riskLevel": "medium",
+      "flagReason": "Round dollar amount"
+    },
+    {
+      "transactionId": "TX1036",
+      "vendor": "Zenith Technologies",
+      "amount": 4350.00,
+      "riskLevel": "low",
+      "flagReason": "Hardware upgrade"
+    },
+    {
+      "transactionId": "TX1037",
+      "vendor": "ABC Consulting Group",
+      "amount": 78500.00,
+      "riskLevel": "high",
+      "flagReason": "Back-to-back transactions"
+    },
+    {
+      "transactionId": "TX1038",
+      "vendor": "BrightStar Marketing",
+      "amount": 19350.00,
+      "riskLevel": "medium",
+      "flagReason": "Marketing campaign anomaly"
+    },
+    {
+      "transactionId": "TX1039",
+      "vendor": "Coastal Trading Co",
+      "amount": 8700.00,
+      "riskLevel": "low",
+      "flagReason": "Inventory restock"
+    },
+    {
+      "transactionId": "TX1040",
+      "vendor": "DataCore Systems",
+      "amount": 124500.00,
+      "riskLevel": "high",
+      "flagReason": "Unauthorized approver"
+    },
+    {
+      "transactionId": "TX1041",
+      "vendor": "Elite Consulting Partners",
+      "amount": 36750.00,
+      "riskLevel": "medium",
+      "flagReason": "Inconsistent service description"
+    },
+    {
+      "transactionId": "TX1042",
+      "vendor": "Fresh Foods Distribution",
+      "amount": 12340.00,
+      "riskLevel": "low",
+      "flagReason": "Seasonal adjustment"
+    },
+    {
+      "transactionId": "TX1043",
+      "vendor": "Global IT Solutions",
+      "amount": 67200.00,
+      "riskLevel": "high",
+      "flagReason": "Multiple payment methods"
+    },
+    {
+      "transactionId": "TX1044",
+      "vendor": "Horizon Logistics",
+      "amount": 21400.00,
+      "riskLevel": "medium",
+      "flagReason": "Expedited shipping cost"
+    },
+    {
+      "transactionId": "TX1045",
+      "vendor": "Innovate Tech Ltd",
+      "amount": 18950.00,
+      "riskLevel": "medium",
+      "flagReason": "Contract renewal with increase"
+    },
+    {
+      "transactionId": "TX1046",
+      "vendor": "J&K Manufacturing",
+      "amount": 7650.00,
+      "riskLevel": "low",
+      "flagReason": "Raw materials purchase"
+    },
+    {
+      "transactionId": "TX1047",
+      "vendor": "Keller Associates",
+      "amount": 52300.00,
+      "riskLevel": "high",
+      "flagReason": "Beneficiary bank change"
+    },
+    {
+      "transactionId": "TX1048",
+      "vendor": "Liberty Supplies",
+      "amount": 28400.00,
+      "riskLevel": "medium",
+      "flagReason": "Bulk order deviation"
+    },
+    {
+      "transactionId": "TX1049",
+      "vendor": "Metro Supplies Inc",
+      "amount": 9450.00,
+      "riskLevel": "low",
+      "flagReason": "Standard restock order"
+    },
+    {
+      "transactionId": "TX1050",
+      "vendor": "NexGen Solutions",
+      "amount": 156700.00,
+      "riskLevel": "high",
+      "flagReason": "Critical system flagged"
+    }
+  ]
+}

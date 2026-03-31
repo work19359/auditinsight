@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AuditInsight Dashboard | Risk Analytics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #eef2f7;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .dashboard-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar-custom {
+            background: linear-gradient(135deg, #0a3a5e, #1e4a7e);
+            padding: 0.75rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            flex-shrink: 0;
+        }
+
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+            font-size: 1.6rem;
+            letter-spacing: -0.3px;
+        }
+
+        .navbar-text {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-left: 10px;
+            border-left: 1px solid rgba(255,255,255,0.3);
+            padding-left: 12px;
+        }
+
+        .nav-icons i {
+            margin-left: 20px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            font-size: 1.25rem;
+        }
+
+        .nav-icons i:hover {
+            opacity: 0.8;
+        }
+
+        .dashboard-container {
+            padding: 1.5rem 1.8rem;
+            flex: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* KPI cards - enhanced with bottom accent bar */
+        .kpi-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.2rem 1.2rem 0.8rem 1.2rem;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.03), 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        /* bottom accent bar: 10% height, uses card's theme color */
+        .kpi-accent {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 10%;
+            background-color: var(--accent-color);
+            border-radius: 0 0 20px 20px;
+            transition: opacity 0.2s;
+        }
+
+        .kpi-label {
+            color: #5a6874;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .kpi-blue { color: #2c6e9e; }
+        .kpi-red { color: #bc5a48; }
+        .kpi-green { color: #468b62; }
+
+        .kpi-card .kpi-content {
+            flex: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        /* CHART CONTAINERS: increased size & better radius */
+        .chart-container {
+            background: white;
+            border-radius: 24px;
+            padding: 1.4rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.2s;
+        }
+
+        .chart-title {
+            font-weight: 700;
+            color: #1f2c38;
+            margin-bottom: 1.2rem;
+            font-size: 1.2rem;
+            letter-spacing: -0.2px;
+            border-left: 5px solid #1e4a7e;
+            padding-left: 14px;
+        }
+
+        /* CRITICAL: wrapper now gives more space and larger canvas radius */
+        .chart-canvas-wrapper {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Both pie and line canvases will be explicitly larger, responsive but with increased radius */
+        canvas {
+            max-width: 100%;
+            width: 100%;
+            height: auto;
+        }
+
+        /* Pie chart gets a larger visual footprint by increasing its max-height and using a bigger aspect ratio container */
+        .pie-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 320px;       /* Increased from 210px to give pie more visual radius */
+            height: 100%;
+            width: 100%;
+        }
+
+        .line-wrapper {
+            min-height: 320px;       /* Matched increase for line graph area */
+            height: 100%;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Force canvas inside pie wrapper to be larger and more prominent */
+        .pie-wrapper canvas {
+            max-height: 320px;
+            width: auto;
+            max-width: 100%;
+            height: auto;
+            /* make pie chart diameter bigger while keeping responsiveness */
+        }
+
+        .line-wrapper canvas {
+            max-height: 320px;
+            width: 100%;
+            height: auto;
+        }
+
+        /* Fine tune responsive behavior on medium screens */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 1rem;
+            }
+            .kpi-value {
+                font-size: 1.8rem;
+            }
+            .chart-title {
+                font-size: 1rem;
+            }
+            .pie-wrapper {
+                min-height: 280px;
+            }
+            .line-wrapper {
+                min-height: 280px;
+            }
+            .pie-wrapper canvas {
+                max-height: 280px;
+            }
+            .line-wrapper canvas {
+                max-height: 280px;
+            }
+        }
+
+        /* On large screens give even more presence */
+        @media (min-width: 1400px) {
+            .pie-wrapper {
+                min-height: 380px;
+            }
+            .line-wrapper {
+                min-height: 380px;
+            }
+            .pie-wrapper canvas {
+                max-height: 380px;
+            }
+            .line-wrapper canvas {
+                max-height: 380px;
+            }
+            .chart-container {
+                padding: 1.6rem;
+            }
+        }
+
+        /* Remove any sparkline leftover artifacts */
+        .sparkline-area {
+            display: none;
+        }
+
+        .row.g-4 {
+            --bs-gutter-y: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-wrapper">
+    <!-- Header / Navbar -->
+    <nav class="navbar navbar-custom">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <span class="navbar-brand mb-0">🔍 AuditInsight</span>
+                <span class="navbar-text d-none d-sm-inline">Real-time Risk Intelligence</span>
+            </div>
+            <div class="d-flex justify-content-center gap-4">
+    <a href="dashboard.html" class="nav-link text-white fw-bold">Dashboard</a>
+    <a href="table.html" class="nav-link text-white fw-bold">Analysis Table</a>
+    <a href="report.html" class="nav-link text-white fw-bold">Download Report</a>
+  </div>
+            <div class="nav-icons d-flex align-items-center">
+                <i class="bi bi-bell">🔔</i>
+                <i class="bi bi-gear ms-3">⚙️</i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- KPI Cards Row: bottom accent bars -->
+        <div class="row g-4 mb-5">
+            <div class="col-sm-6 col-lg-3">
+                <div class="kpi-card" style="--accent-color: #2c6e9e;">
+                    <div class="kpi-content">
+                        <div class="kpi-label">📊 Total Transactions Analyzed</div>
+                        <div class="kpi-value kpi-blue">12,450</div>
+                    </div>
+                    <div class="kpi-accent"></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="kpi-card" style="--accent-color: #bc5a48;">
+                    <div class="kpi-content">
+                        <div class="kpi-label">⚠️ High Risk Transactions</div>
+                        <div class="kpi-value kpi-red">87</div>
+                    </div>
+                    <div class="kpi-accent"></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="kpi-card" style="--accent-color: #468b62;">
+                    <div class="kpi-content">
+                        <div class="kpi-label">📈 Fraud Risk Score</div>
+                        <div class="kpi-value kpi-green">72</div>
+                    </div>
+                    <div class="kpi-accent"></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="kpi-card" style="--accent-color: #bc5a48;">
+                    <div class="kpi-content">
+                        <div class="kpi-label">🚨 Audit Alerts</div>
+                        <div class="kpi-value kpi-red">15</div>
+                    </div>
+                    <div class="kpi-accent"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS ROW: Enhanced RADIUS & SIZE for both pie and line graph -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <div class="chart-title">📌 Risk Distribution (by volume)</div>
+                    <div class="chart-canvas-wrapper pie-wrapper">
+                        <canvas id="pieChart" width="500" height="500" style="max-width:100%; height:auto;"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <div class="chart-title">📈 Transaction Trends (last 4 months)</div>
+                    <div class="chart-canvas-wrapper line-wrapper">
+                        <canvas id="lineChart" width="700" height="400" style="max-width:100%; height:auto;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Optional footer note -->
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <p class="text-muted small mt-2 mb-0 opacity-50">Audit risk indicators • Real-time monitoring • Updated daily</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- PIE CHART (Risk Distribution) with LARGER RADIUS via enhanced layout options
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        // we configure the pie chart to have a bigger visual radius, using responsive but also increased cutout? we keep full pie but boost radius by setting maintainAspectRatio: true and letting container size drive larger drawing area.
+        // Additionally use layout padding and radius enhancements via options
+        const pieChart = new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+                datasets: [{
+                    data: [40, 25, 20],
+                    backgroundColor: ['#d9534f', '#f0ad4e', '#5bc0de'],
+                    borderColor: 'white',
+                    borderWidth: 2.5,
+                    hoverOffset: 12,
+                    // increase spacing between slices (doesn't affect radius but makes slices pop)
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1.2,          // Reduced aspect ratio -> pie becomes larger relative to height (more circular and bigger)
+                layout: {
+                    padding: {
+                        top: 15,
+                        bottom: 15,
+                        left: 15,
+                        right: 15
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 18,
+                            font: { size: 13, weight: '600' },
+                            boxWidth: 12,
+                            generateLabels: function(chart) {
+                                const data = chart.data;
+                                if (data.labels.length && data.datasets.length) {
+                                    const dataset = data.datasets[0];
+                                    const total = dataset.data.reduce((a, b) => a + b, 0);
+                                    return data.labels.map((label, i) => {
+                                        const value = dataset.data[i];
+                                        const percent = ((value / total) * 100).toFixed(1);
+                                        return {
+                                            text: `${label}  (${value}% / ${percent}%)`,
+                                            fillStyle: dataset.backgroundColor[i],
+                                            index: i,
+                                            strokeStyle: '#fff',
+                                            lineWidth: 1,
+                                            hidden: false,
+                                            pointStyle: 'circle'
+                                        };
+                                    });
+                                }
+                                return [];
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.raw;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percent = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value}% (${percent}% of total risk events)`;
+                            }
+                        }
+                    }
+                },
+                // This ensures the pie radius uses maximum available space within canvas
+                cutout: '0%'   // full pie with no inner hole, maximizing visual radius
+            }
+        });
+
+        // ----- LINE CHART (Transaction Trends) - Enhanced size and radius / larger grid presence
+        const lineCtx = document.getElementById('lineChart').getContext('2d');
+        const lineChart = new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: ['February', 'March', 'April', 'May'],
+                datasets: [
+                    {
+                        label: 'Gross Transaction Volume (k$)',
+                        data: [30, 42, 52, 60],
+                        borderColor: '#1e4a7e',
+                        backgroundColor: 'rgba(30, 74, 126, 0.08)',
+                        fill: true,
+                        tension: 0.2,
+                        pointRadius: 6,
+                        pointHoverRadius: 9,
+                        pointBackgroundColor: '#1e4a7e',
+                        pointBorderColor: 'white',
+                        pointBorderWidth: 2,
+                        borderWidth: 3
+                    },
+                    {
+                        label: 'Flagged Transactions',
+                        data: [25, 35, 48, 55],
+                        borderColor: '#cc7b5c',
+                        backgroundColor: 'transparent',
+                        fill: false,
+                        tension: 0.2,
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#cc7b5c',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        borderWidth: 2.5,
+                        borderDash: [5, 3]
+                    },
+                    {
+                        label: 'Audit Reviewed Count',
+                        data: [20, 25, 30, 35],
+                        borderColor: '#68b8ab',
+                        backgroundColor: 'transparent',
+                        fill: false,
+                        tension: 0.2,
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#68b8ab',
+                        pointBorderColor: '#fff',
+                        borderWidth: 2.5,
+                        pointStyle: 'rectRounded'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1.6,           // Slightly lower aspect ratio -> taller graph area makes line radius feel larger
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 12,
+                            font: { size: 12, weight: '600' },
+                            padding: 14
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                let val = context.raw;
+                                if (label === 'Gross Transaction Volume (k$)') return `${label}: ${val}K USD`;
+                                return `${label}: ${val}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false, drawBorder: true },
+                        ticks: { font: { size: 12, weight: '500' }, color: '#2c3e4e' },
+                        title: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        min: 10,
+                        max: 70,
+                        grid: { color: '#e2e8f0', drawBorder: true, lineWidth: 1 },
+                        ticks: { stepSize: 10, font: { size: 11 }, callback: (value) => value + (value === 60 ? 'k' : '') }
+                    }
+                },
+                interaction: { mode: 'nearest', axis: 'x', intersect: false },
+                elements: {
+                    line: {
+                        fill: false,
+                        borderJoin: 'round'
+                    },
+                    point: {
+                        hitRadius: 10
+                    }
+                },
+                layout: {
+                    padding: {
+                        top: 10,
+                        bottom: 10,
+                        left: 8,
+                        right: 12
+                    }
+                }
+            }
+        });
+
+        // Ensure accent bar color sync with CSS variables
+        const cards = document.querySelectorAll('.kpi-card');
+        cards.forEach(card => {
+            const accentDiv = card.querySelector('.kpi-accent');
+            if (accentDiv) {
+                const computedStyle = getComputedStyle(card);
+                const accentColor = computedStyle.getPropertyValue('--accent-color').trim();
+                if (accentColor) {
+                    accentDiv.style.backgroundColor = accentColor;
+                }
+            }
+        });
+
+        // Force canvas redraw after full load to guarantee maximum radius & alignment
+        window.addEventListener('load', function() {
+            // Update both charts to ensure container dimensions give optimal radius
+            // For pie chart - we can trigger resize to adapt to larger container dimensions
+            if (pieChart && typeof pieChart.resize === 'function') {
+                pieChart.resize();
+            }
+            if (lineChart && typeof lineChart.resize === 'function') {
+                lineChart.resize();
+            }
+            
+            // Additional tweak: set explicit dimensions to maximize drawing area
+            const pieCanvas = document.getElementById('pieChart');
+            const lineCanvas = document.getElementById('lineChart');
+            const pieWrapper = document.querySelector('.pie-wrapper');
+            const lineWrapper = document.querySelector('.line-wrapper');
+            
+            if (pieWrapper && pieCanvas) {
+                // ensure canvas uses full wrapper width/height but respects max dimensions
+                const wrapperHeight = pieWrapper.clientHeight;
+                if (wrapperHeight > 280) {
+                    // dynamically adjust canvas attribute to high resolution but keep radius big
+                    pieCanvas.style.maxHeight = `${wrapperHeight}px`;
+                }
+            }
+            if (lineWrapper && lineCanvas) {
+                const lineHeight = lineWrapper.clientHeight;
+                if (lineHeight > 280) {
+                    lineCanvas.style.maxHeight = `${lineHeight}px`;
+                }
+            }
+            
+            // Re-apply chart updates to reflect any container changes
+            setTimeout(() => {
+                if (pieChart) pieChart.update();
+                if (lineChart) lineChart.update();
+            }, 50);
+        });
+
+        // Listen to window resize to maintain larger radii on the charts dynamically
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (pieChart) {
+                    pieChart.resize();
+                    pieChart.update({ duration: 0 });
+                }
+                if (lineChart) {
+                    lineChart.resize();
+                    lineChart.update({ duration: 0 });
+                }
+                // Ensure the wrapper dimensions reflect
+                const pieWrap = document.querySelector('.pie-wrapper');
+                const pieCanvasDom = document.getElementById('pieChart');
+                if (pieWrap && pieCanvasDom && pieWrap.clientHeight > 250) {
+                    pieCanvasDom.style.maxHeight = `${pieWrap.clientHeight}px`;
+                }
+                const lineWrap = document.querySelector('.line-wrapper');
+                const lineCanvasDom = document.getElementById('lineChart');
+                if (lineWrap && lineCanvasDom && lineWrap.clientHeight > 250) {
+                    lineCanvasDom.style.maxHeight = `${lineWrap.clientHeight}px`;
+                }
+            }, 100);
+        });
+        
+        // manual call at load to adjust initial max-height
+        setTimeout(() => {
+            const pieWrapInit = document.querySelector('.pie-wrapper');
+            const pieCanvasInit = document.getElementById('pieChart');
+            if (pieWrapInit && pieCanvasInit && pieWrapInit.clientHeight) {
+                pieCanvasInit.style.maxHeight = `${Math.min(pieWrapInit.clientHeight, 420)}px`;
+            }
+            const lineWrapInit = document.querySelector('.line-wrapper');
+            const lineCanvasInit = document.getElementById('lineChart');
+            if (lineWrapInit && lineCanvasInit && lineWrapInit.clientHeight) {
+                lineCanvasInit.style.maxHeight = `${Math.min(lineWrapInit.clientHeight, 420)}px`;
+            }
+            if (pieChart) pieChart.update();
+            if (lineChart) lineChart.update();
+        }, 80);
+    })();
+</script>
+</body>
+</html>

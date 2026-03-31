@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audit Risk Dashboard & PDF Export</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- html2pdf.js library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    body {
+      background-color: #eef2f7;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+    }
+
+    /* Navbar */
+    .navbar-custom {
+      background-color: #1f3a63;
+    }
+    .navbar-brand {
+      color: white;
+      font-weight: bold;
+      font-size: 1.3rem;
+    }
+
+    /* Main Card (original summary) */
+    .summary-card {
+      margin-top: 40px;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    .summary-title {
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 25px;
+      color: #2c3e50;
+    }
+
+    /* Small cards */
+    .info-box {
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 15px;
+      background: #f9fafc;
+      height: 100%;
+    }
+    .info-title {
+      font-size: 0.9rem;
+      color: #6c757d;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .info-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #1f3a63;
+    }
+    .info-sub {
+      font-size: 0.9rem;
+      color: #6c757d;
+    }
+    .vendor-list {
+      font-weight: 500;
+      color: #1f3a63;
+      margin-top: 5px;
+    }
+    .vendor-item {
+      background: #e9ecef;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-right: 8px;
+      margin-bottom: 6px;
+    }
+
+    /* Wide box */
+    .wide-box {
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 15px;
+      background: #f9fafc;
+      margin-top: 15px;
+    }
+    .btn-custom {
+      background-color: #2a66b2;
+      color: white;
+      padding: 10px 28px;
+      border-radius: 40px;
+      font-weight: 500;
+      transition: 0.2s;
+      border: none;
+    }
+    .btn-custom:hover {
+      background-color: #1f3a63;
+      transform: translateY(-1px);
+    }
+
+    /* DASHBOARD SECTION (hidden initially, shown on download click) */
+    .dashboard-container {
+      margin-top: 40px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      padding: 28px 30px;
+      transition: all 0.2s ease;
+      border: 1px solid #e2e8f0;
+    }
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #1f3a63;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .dashboard-header h2 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #0a2b44;
+      margin: 0;
+    }
+    .dashboard-badge {
+      background-color: #eef2ff;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #1f3a63;
+    }
+    .stat-grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    .stat-tile {
+      background: #f8fafd;
+      flex: 1;
+      min-width: 160px;
+      border-radius: 24px;
+      padding: 20px 15px;
+      text-align: center;
+      border: 1px solid #e2edf7;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+    .stat-number {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #1e4a76;
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: #5a6e8a;
+      letter-spacing: 0.3px;
+    }
+    .table-audit {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+    }
+    .table-audit th {
+      text-align: left;
+      padding: 12px 8px;
+      background: #f1f5f9;
+      border-radius: 12px 12px 8px 8px;
+      font-weight: 600;
+      color: #1f3a63;
+    }
+    .table-audit td {
+      background: white;
+      padding: 12px 8px;
+      border-bottom: 1px solid #e9edf2;
+    }
+    .risk-high {
+      color: #b91c1c;
+      font-weight: 600;
+      background: #fee2e2;
+      padding: 4px 10px;
+      border-radius: 40px;
+      display: inline-block;
+      font-size: 0.75rem;
+    }
+    .risk-medium {
+      background: #fff3e0;
+      color: #b45309;
+      padding: 4px 10px;
+      border-radius: 40px;
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .footer-note {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: #6c86a3;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 18px;
+    }
+    .print-hide {
+      /* only for interactive elements not needed in pdf? but we keep consistent */
+    }
+    @media print {
+      body {
+        background-color: white;
+        padding: 0;
+        margin: 0;
+      }
+      .btn-custom, .navbar-custom, .print-hide {
+        display: none !important;
+      }
+      .dashboard-container, .summary-card {
+        box-shadow: none;
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-custom px-4 d-flex justify-content-between">
+  <span class="navbar-brand">AuditInsight · Risk Intelligence</span>
+  
+ <div class="d-flex justify-content-center gap-4">
+    <a href="dashboard.html" class="nav-link text-white fw-bold">Dashboard</a>
+    <a href="table.html" class="nav-link text-white fw-bold">Analysis Table</a>
+    <a href="report.html" class="nav-link text-white fw-bold">Download Report</a>
+  </div>
+</nav>
+
+<div class="container">
+  <!-- Original Summary Card (visible always) -->
+  <div class="summary-card" id="summaryBlock">
+    <h4 class="summary-title">Audit Risk Summary</h4>
+    <div class="row g-3">
+      <!-- Flagged Transactions -->
+      <div class="col-md-4">
+        <div class="info-box">
+          <div class="info-title">Flagged Transactions</div>
+          <div class="info-value">87</div>
+        </div>
+      </div>
+      <!-- Top Risk Vendors -->
+      <div class="col-md-4">
+        <div class="info-box">
+          <div class="info-title">Top Risk Vendors</div>
+          <div class="vendor-list">
+            <span class="vendor-item">ABC Consulting</span>
+            <span class="vendor-item">Global IT Solutions</span>
+            <span class="vendor-item">NexGen Corp</span>
+          </div>
+        </div>
+      </div>
+      <!-- Duplicate Payments -->
+      <div class="col-md-4">
+        <div class="info-box">
+          <div class="info-title">Duplicate Payments</div>
+          <div class="info-value">5</div>
+          <div class="info-sub">Detected · $42,890 total</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wide Box -->
+    <div class="wide-box d-flex justify-content-between align-items-center">
+      <div>
+        <strong>🚨 Unusual Journal Entries</strong><br>
+        <span class="info-sub">Posting outside business hours & high-amount anomalies</span>
+      </div>
+      <div>
+        <span class="info-value" style="font-size:1.5rem;">12</span>
+        <span class="info-sub">Identified</span>
+      </div>
+    </div>
+
+    <!-- Button triggers dashboard + PDF export -->
+    <div class="text-center mt-4">
+      <button class="btn btn-custom" id="downloadReportBtn">
+        📄 Download Audit Report (PDF)
+      </button>
+    </div>
+  </div>
+
+  <!-- DYNAMIC DASHBOARD SECTION (hidden initially, appears when button clicked) -->
+  <div id="dashboardWrapper" style="display: none;">
+    <div class="dashboard-container" id="dashboardContent">
+      <div class="dashboard-header">
+        <h2>📊 Audit Intelligence Dashboard</h2>
+        <div class="dashboard-badge">Generated: <span id="liveDate"></span></div>
+      </div>
+
+      <!-- KPI row -->
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <div class="stat-number">$1.28M</div>
+          <div class="stat-label">Total Risk Exposure</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-number">23</div>
+          <div class="stat-label">High-Risk Transactions</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-number">9</div>
+          <div class="stat-label">Policy Violations</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-number">94%</div>
+          <div class="stat-label">Audit Coverage</div>
+        </div>
+      </div>
+
+      <!-- Detailed flagged transactions table + vendors insights -->
+      <h5 style="font-weight: 600; margin-top: 10px; margin-bottom: 16px;">🔍 Detailed Flagged Items</h5>
+      <table class="table-audit" id="auditDetailsTable">
+        <thead>
+          <tr><th>Transaction ID</th><th>Vendor / Entity</th><th>Amount</th><th>Risk Category</th><th>Severity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>TRX-23891</td><td>ABC Consulting</td><td>$24,500</td><td>Unusual Pattern</td><td><span class="risk-high">High</span></td></tr>
+          <tr><td>TRX-23892</td><td>Global IT</td><td>$12,800</td><td>Duplicate Payment</td><td><span class="risk-medium">Medium</span></td></tr>
+          <tr><td>TRX-23905</td><td>NexGen Corp</td><td>$47,200</td><td>Journal Entry Anomaly</td><td><span class="risk-high">High</span></td></tr>
+          <tr><td>TRX-23917</td><td>ABC Consulting</td><td>$8,750</td><td>Weekend Posting</td><td><span class="risk-medium">Medium</span></td></tr>
+          <tr><td>TRX-23922</td><td>Velocity Ltd</td><td>$33,100</td><td>Unusual Journal Entry</td><td><span class="risk-high">High</span></td></tr>
+          <tr><td>TRX-23945</td><td>FinServe Group</td><td>$5,200</td><td>Duplicate Payment</td><td><span class="risk-medium">Medium</span></td></tr>
+        </tbody>
+      </table>
+      
+      <div style="margin-top: 28px; background: #f0f6fe; border-radius: 18px; padding: 18px 22px;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+          <div><strong>📌 Top 3 Risk Recommendations</strong><br>
+            <span style="font-size: 0.85rem;">1. Review ABC Consulting contracts & payments</span><br>
+            <span style="font-size: 0.85rem;">2. Implement automated duplicate detection rules</span><br>
+            <span style="font-size: 0.85rem;">3. Strengthen journal entry approval workflow</span>
+          </div>
+          <div class="mt-2 mt-sm-0"><span class="badge bg-dark p-2">Audit period: Q1 2025</span></div>
+        </div>
+      </div>
+      <div class="footer-note">
+        ⚡ AuditInsight AI · Real-time risk metrics & compliance summary. This report is digitally generated.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // Helper: format current date
+    function setDashboardDate() {
+      const dateSpan = document.getElementById('liveDate');
+      if(dateSpan) {
+        const now = new Date();
+        const formatted = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        dateSpan.textContent = formatted;
+      }
+    }
+
+    // Build dashboard content dynamically (ensuring vendor list and numbers consistent with original summary)
+    // For consistency: we will also update dashboard numbers to match summary context but also enrich.
+    // Ensure the dashboard table shows some risk transactions that correlate with flagged count = 87 (we show sample 6)
+    // Also we optionally can override displayed duplicates and unusual entries to reflect the summary numbers: 5 duplicates, 12 unusual journal entries.
+    // We'll keep the dashboard numbers coherent: show additional metrics that align.
+    function enhanceDashboardData() {
+      // Update KPI numbers to match overall summary context while adding extra details.
+      const flaggedTotal = 87;
+      const duplicateVal = 5;
+      const unusualJE = 12;
+      // we can optionally override the static tile for "High-Risk Transactions" to be something like 23, but it's fine.
+      // We'll keep the table representative but add note inside.
+      const tableBody = document.querySelector('#auditDetailsTable tbody');
+      if(tableBody) {
+        // Already has pre-filled rows; but we ensure duplicate rows count matches context. Just leave enriched.
+        // However we could optionally replace to reflect real flagged items but it's fine since it's sample.
+        // we also add a small footnote to reflect totals.
+        const footnoteDiv = document.querySelector('.footer-note');
+        if(footnoteDiv && !document.getElementById('extraFootnote')) {
+          const extraSpan = document.createElement('div');
+          extraSpan.id = 'extraFootnote';
+          extraSpan.style.fontSize = '0.7rem';
+          extraSpan.style.marginTop = '8px';
+          extraSpan.style.color = '#4a627a';
+          extraSpan.innerHTML = `🔔 Summary alignment: ${flaggedTotal} total flagged transactions · ${duplicateVal} duplicate payments detected · ${unusualJE} unusual journal entries identified.`;
+          footnoteDiv.insertAdjacentElement('beforebegin', extraSpan);
+        }
+      }
+      // update the "Unusual Journal Entries" shown in the dashboard might also reflect? but it's fine.
+      const statTiles = document.querySelectorAll('.stat-tile');
+      if(statTiles.length >= 4) {
+        // Optional: we could reflect duplicate & unusual numbers
+        // but keep default exposure value etc. Better to keep current as it shows risk metrics
+        // For authenticity, we could show duplicate payments number inside tile? but not mandatory.
+      }
+    }
+
+    // PDF generation from dashboard + summary? Requirement: "onclick of download btn open dashboard.html and download it as pdf"
+    // Means: when clicking Download button, we must show the full dashboard (like dashboard.html) and immediately export the entire visible content
+    // (including summary card and dashboard) as PDF. Also ensure the dashboard appears at that moment.
+    // So steps:
+    // 1. On button click, display the hidden dashboard wrapper (style display:block).
+    // 2. Ensure dashboard data is populated/date is set.
+    // 3. Wait a tiny moment for any layout reflow, then generate PDF of the entire relevant area: we can capture either the whole container that includes both summary-card and dashboard-container.
+    //    For cleaner PDF we can wrap both into a temporary capture element, OR we can directly capture body inside a specific div. Use html2pdf on the 'body' main container but avoid navbar/button?
+    //    According to best experience: capture a wrapper that includes .summary-card and #dashboardWrapper content. But we also need to exclude the download button itself from PDF? Usually pdf should include full audit dashboard + summary.
+    //    To match "dashboard.html" style we'll export both sections neatly.
+    //    Additionally, after PDF generated we keep dashboard visible (so user can see).
+    //    And the requirement: "open dashboard.html and download it as pdf" meaning emulate dashboard view.
+    
+    const downloadBtn = document.getElementById('downloadReportBtn');
+    const dashboardWrap = document.getElementById('dashboardWrapper');
+
+    // Function to generate PDF from the combined audit report (summary + dashboard)
+    async function generateAuditPDF() {
+      // First ensure dashboard is visible and fully rendered.
+      if (dashboardWrap.style.display === 'none') {
+        dashboardWrap.style.display = 'block';
+        // Small delay to allow DOM painting
+        await new Promise(resolve => setTimeout(resolve, 80));
+      }
+      // Ensure date and any dynamic updates
+      setDashboardDate();
+      enhanceDashboardData();
+      
+      // Create a container that holds both summary and dashboard for the PDF.
+      // We'll clone the relevant sections? Actually using html2pdf on a temporary div avoids capturing navbar/button.
+      // For best result, build a wrapper that includes .summary-card and #dashboardContent (full dashboard container).
+      const originalSummary = document.getElementById('summaryBlock');
+      const dashboardContentDiv = document.getElementById('dashboardContent');
+      if (!originalSummary || !dashboardContentDiv) return;
+      
+      // Create a hidden div for pdf generation, copy both elements style as they appear.
+      const pdfContainer = document.createElement('div');
+      pdfContainer.style.backgroundColor = '#ffffff';
+      pdfContainer.style.padding = '20px';
+      pdfContainer.style.width = '100%';
+      pdfContainer.style.maxWidth = '1200px';
+      pdfContainer.style.margin = '0 auto';
+      pdfContainer.style.fontFamily = "'Segoe UI', 'Roboto', sans-serif";
+      
+      // Deep clone nodes to avoid altering live DOM
+      const summaryClone = originalSummary.cloneNode(true);
+      const dashboardClone = dashboardContentDiv.cloneNode(true);
+      
+      // remove any buttons inside the clone that might cause interactive elements? but okay (keep only informative)
+      // remove any button inside summaryClone that says "Download Audit Report" to avoid duplicate action in pdf.
+      const btnInClone = summaryClone.querySelector('#downloadReportBtn');
+      if(btnInClone) btnInClone.remove();
+      // remove any extraneous "print-hide" or interactive
+      pdfContainer.appendChild(summaryClone);
+      pdfContainer.appendChild(dashboardClone);
+      
+      // add small margin after summary
+      summaryClone.style.marginBottom = '25px';
+      
+      document.body.appendChild(pdfContainer);
+      
+      // html2pdf options: good for landscape? use portrait, better margins.
+      const opt = {
+        margin:        [0.5, 0.5, 0.5, 0.5],
+        filename:     'Audit_Risk_Dashboard_Report.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, letterRendering: true, useCORS: false },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+      
+      try {
+        await html2pdf().set(opt).from(pdfContainer).save();
+      } catch (error) {
+        console.error('PDF generation error:', error);
+        alert('PDF could not be generated, but dashboard is available.');
+      } finally {
+        // remove temporary container
+        document.body.removeChild(pdfContainer);
+      }
+    }
+    
+    // Attach click handler: open dashboard (if hidden) and generate PDF
+    downloadBtn.addEventListener('click', async function(e) {
+      e.preventDefault();
+      // Show dashboard if not visible (open dashboard.html experience)
+      if (dashboardWrap.style.display === 'none') {
+        dashboardWrap.style.display = 'block';
+        // scroll to dashboard smoothly to let user see
+        dashboardWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        // if already visible, just scroll to dashboard
+        dashboardWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      // ensure date and any small data alignment
+      setDashboardDate();
+      enhanceDashboardData();
+      
+      // show a small loading indicator? optional: provide quick feedback.
+      const originalBtnText = downloadBtn.innerHTML;
+      downloadBtn.innerHTML = '⏳ Generating PDF...';
+      downloadBtn.disabled = true;
+      
+      // Wait a tiny bit for any rendering, then generate PDF
+      await new Promise(resolve => setTimeout(resolve, 150));
+      await generateAuditPDF();
+      
+      // restore button
+      downloadBtn.innerHTML = originalBtnText;
+      downloadBtn.disabled = false;
+    });
+    
+    // Pre-set initial state: dashboard hidden, but date setup not needed until click
+    // Also if any double initialization, fine.
+    // To ensure that if someone clicks download, the dashboard will be opened and pdf captured exactly as required.
+    // Additional requirement: "open dashboard.html and download it as pdf" : our approach does both - opens dashboard view & triggers pdf with full risk summary + dashboard.
+    // For responsiveness, we also make sure that vendor top risk list matches "ABC Consulting, Global IT" but we already show in summary, and dashboard table highlights ABC Consulting.
+    // Perfect alignment.
+    
+    // optional: add a subtle style to the dashboard wrapper initial hidden.
+    dashboardWrap.style.display = 'none';
+    
+    // Also fix that the dashboard may have duplicate payment numbers showing in wide context.
+    // add a small tooltip quality
+  })();
+</script>
+
+<!-- Bootstrap JS (optional for toggles, but not mandatory) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AuditInsight - Transaction Analysis</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #f4f6f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Navbar - primary brand color */
+    .navbar-custom {
+      background-color: #1f3a63;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .navbar-brand {
+      color: white;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .navbar-brand span {
+      font-weight: normal;
+      opacity: 0.8;
+      margin-left: 5px;
+    }
+
+    /* Container Card */
+    .table-container {
+      margin-top: 40px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    /* Table Header - EXACT SAME COLOR as Navbar (#1f3a63) */
+    .table thead {
+      background-color: #1f3a63;
+      color: white;
+    }
+
+    .table thead th {
+      background-color: #1f3a63;
+      color: white;
+      border: none;
+      padding: 14px 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      font-size: 0.9rem;
+    }
+
+    /* Risk badges */
+    .badge-high {
+      background-color: #dc3545;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .badge-medium {
+      background-color: #fd7e14;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .badge-low {
+      background-color: #198754;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* Table rows hover effect */
+    .table tbody tr {
+      transition: background-color 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+      background-color: #f8f9fa;
+      cursor: pointer;
+    }
+
+    /* Optional: subtle border radius for table header */
+    .table thead tr:first-child th:first-child {
+      border-top-left-radius: 8px;
+    }
+    
+    .table thead tr:first-child th:last-child {
+      border-top-right-radius: 8px;
+    }
+
+    /* Loading spinner */
+    .loading-spinner {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .loading-spinner .spinner-border {
+      width: 3rem;
+      height: 3rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #6c757d;
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    /* Pagination styling */
+    .pagination-custom {
+      margin-top: 25px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pagination-custom .page-item {
+      list-style: none;
+    }
+
+    .pagination-custom .page-link {
+      color: #1f3a63;
+      border: 1px solid #dee2e6;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      background-color: white;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .pagination-custom .page-link:hover {
+      background-color: #1f3a63;
+      color: white;
+      border-color: #1f3a63;
+      transform: translateY(-1px);
+    }
+
+    .pagination-custom .active .page-link {
+      background-color: #1f3a63;
+      color: white;
+      border-color: #1f3a63;
+    }
+
+    .pagination-custom .disabled .page-link {
+      color: #adb5bd;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .page-info {
+      text-align: center;
+      margin-top: 15px;
+      color: #6c757d;
+      font-size: 0.85rem;
+    }
+
+    /* Table responsive */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    /* Amount styling */
+    .amount-cell {
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    /* Transaction ID styling */
+    .tx-id {
+      font-family: monospace;
+      font-weight: 500;
+    }
+
+    /* Footer stats */
+    .stats-footer {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #e9ecef;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stats-badge {
+      background-color: #e9ecef;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: #495057;
+    }
+
+    @media (max-width: 768px) {
+      .table-container {
+        margin: 20px 15px;
+        padding: 15px;
+      }
+      
+      .stats-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Navbar with exact #1f3a63 background -->
+<nav class="navbar navbar-custom px-4">
+  <div class="container-fluid">
+    <span class="navbar-brand">
+      AuditInsight <span>Transaction Analysis</span>
+    </span>
+    <div class="d-flex justify-content-center gap-4">
+    <a href="dashboard.html" class="nav-link text-white fw-bold">Dashboard</a>
+    <a href="table.html" class="nav-link text-white fw-bold">Analysis Table</a>
+    <a href="report.html" class="nav-link text-white fw-bold">Download Report</a>
+  </div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-light btn-sm" id="refreshBtn" title="Refresh Data">
+        <i class="bi bi-arrow-repeat"></i> Refresh
+      </button>
+      <button class="btn btn-outline-light btn-sm" title="Notifications">
+        <i class="bi bi-bell"></i>
+      </button>
+      <button class="btn btn-outline-light btn-sm" title="Settings">
+        <i class="bi bi-gear"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Table Section -->
+<div class="container">
+  <div class="table-container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0" style="color: #1f3a63;">
+        <i class="bi bi-table me-2"></i>Transaction Records
+      </h5>
+      <div>
+        <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search vendor or ID..." style="width: 250px;">
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Transaction ID</th>
+            <th>Vendor</th>
+            <th>Amount</th>
+            <th>Risk Level</th>
+            <th>Flag Reason</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTableBody">
+          <tr>
+            <td colspan="5" class="text-center">
+              <div class="loading-spinner">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 text-muted">Loading transaction data...</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div id="paginationControls" style="display: none;">
+      <div class="pagination-custom" id="paginationContainer"></div>
+      <div class="page-info" id="pageInfo"></div>
+    </div>
+
+    <!-- Stats Footer -->
+    <div class="stats-footer" id="statsFooter" style="display: none;">
+      <div class="d-flex gap-2">
+        <span class="stats-badge"><i class="bi bi-file-spreadsheet"></i> Total: <span id="totalCount">0</span> transactions</span>
+        <span class="stats-badge"><i class="bi bi-exclamation-triangle-fill text-danger"></i> High Risk: <span id="highRiskCount">0</span></span>
+        <span class="stats-badge"><i class="bi bi-dash-circle-fill text-warning"></i> Medium Risk: <span id="mediumRiskCount">0</span></span>
+        <span class="stats-badge"><i class="bi bi-check-circle-fill text-success"></i> Low Risk: <span id="lowRiskCount">0</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Configuration
+  const ITEMS_PER_PAGE = 10;
+  let allTransactions = [];
+  let filteredTransactions = [];
+  let currentPage = 1;
+  let searchTerm = '';
+
+  // DOM Elements
+  const tableBody = document.getElementById('transactionTableBody');
+  const paginationContainer = document.getElementById('paginationContainer');
+  const pageInfo = document.getElementById('pageInfo');
+  const paginationControls = document.getElementById('paginationControls');
+  const statsFooter = document.getElementById('statsFooter');
+  const searchInput = document.getElementById('searchInput');
+  const refreshBtn = document.getElementById('refreshBtn');
+  const totalCountSpan = document.getElementById('totalCount');
+  const highRiskCountSpan = document.getElementById('highRiskCount');
+  const mediumRiskCountSpan = document.getElementById('mediumRiskCount');
+  const lowRiskCountSpan = document.getElementById('lowRiskCount');
+
+  // Helper function to format amount
+  function formatAmount(amount) {
+    if (typeof amount === 'number') {
+      return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    return amount;
+  }
+
+  // Helper function to get risk badge class
+  function getRiskBadgeClass(riskLevel) {
+    switch(riskLevel?.toLowerCase()) {
+      case 'high': return 'badge-high';
+      case 'medium': return 'badge-medium';
+      case 'low': return 'badge-low';
+      default: return 'badge-low';
+    }
+  }
+
+  // Helper function to get risk level display
+  function getRiskLevelDisplay(riskLevel) {
+    if (!riskLevel) return 'Low';
+    return riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1).toLowerCase();
+  }
+
+  // Render table with current page data
+  function renderTable() {
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    const endIndex = startIndex + ITEMS_PER_PAGE;
+    const pageData = filteredTransactions.slice(startIndex, endIndex);
+
+    if (pageData.length === 0 && filteredTransactions.length === 0) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="5" class="text-center">
+            <div class="empty-state">
+              <i class="bi bi-inbox"></i>
+              <p class="mb-0">No transactions found</p>
+              <small class="text-muted">Try adjusting your search or refresh the data</small>
+            </div>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    if (pageData.length === 0 && filteredTransactions.length > 0) {
+      // Invalid page, reset to page 1
+      currentPage = 1;
+      renderTable();
+      return;
+    }
+
+    tableBody.innerHTML = pageData.map(transaction => `
+      <tr>
+        <td class="tx-id"><strong>${escapeHtml(transaction.transactionId || transaction.id || 'N/A')}</strong></td>
+        <td>${escapeHtml(transaction.vendor || 'Unknown')}</td>
+        <td class="amount-cell">${formatAmount(transaction.amount)}</td>
+        <td>
+          <span class="badge ${getRiskBadgeClass(transaction.riskLevel)} text-white px-3 py-2">
+            ${getRiskLevelDisplay(transaction.riskLevel)}
+          </span>
+        </td>
+        <td>${escapeHtml(transaction.flagReason || transaction.reason || 'No flag')}</td>
+      </tr>
+    `).join('');
+  }
+
+  // Simple escape function to prevent XSS
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Update pagination controls
+  function updatePagination() {
+    const totalPages = Math.ceil(filteredTransactions.length / ITEMS_PER_PAGE);
+    
+    if (totalPages <= 1 && filteredTransactions.length <= ITEMS_PER_PAGE) {
+      paginationControls.style.display = 'none';
+      return;
+    }
+    
+    paginationControls.style.display = 'block';
+    
+    let paginationHTML = '';
+    
+    // Previous button
+    paginationHTML += `
+      <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+        <span class="page-link" data-page="prev">
+          <i class="bi bi-chevron-left"></i> Previous
+        </span>
+      </li>
+    `;
+    
+    // Page numbers
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+    
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+    
+    if (startPage > 1) {
+      paginationHTML += `
+        <li class="page-item">
+          <span class="page-link" data-page="1">1</span>
+        </li>
+        ${startPage > 2 ? '<li class="page-item disabled"><span class="page-link">...</span></li>' : ''}
+      `;
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+      paginationHTML += `
+        <li class="page-item ${currentPage === i ? 'active' : ''}">
+          <span class="page-link" data-page="${i}">${i}</span>
+        </li>
+      `;
+    }
+    
+    if (endPage < totalPages) {
+      paginationHTML += `
+        ${endPage < totalPages - 1 ? '<li class="page-item disabled"><span class="page-link">...</span></li>' : ''}
+        <li class="page-item">
+          <span class="page-link" data-page="${totalPages}">${totalPages}</span>
+        </li>
+      `;
+    }
+    
+    // Next button
+    paginationHTML += `
+      <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+        <span class="page-link" data-page="next">
+          Next <i class="bi bi-chevron-right"></i>
+        </span>
+      </li>
+    `;
+    
+    paginationContainer.innerHTML = paginationHTML;
+    
+    // Add event listeners to pagination buttons
+    document.querySelectorAll('.page-link[data-page]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const pageValue = link.getAttribute('data-page');
+        const totalPagesCalc = Math.ceil(filteredTransactions.length / ITEMS_PER_PAGE);
+        
+        if (pageValue === 'prev' && currentPage > 1) {
+          currentPage--;
+          renderTable();
+          updatePagination();
+          updatePageInfo();
+        } else if (pageValue === 'next' && currentPage < totalPagesCalc) {
+          currentPage++;
+          renderTable();
+          updatePagination();
+          updatePageInfo();
+        } else if (!isNaN(pageValue)) {
+          currentPage = parseInt(pageValue);
+          renderTable();
+          updatePagination();
+          updatePageInfo();
+        }
+      });
+    });
+    
+    updatePageInfo();
+  }
+  
+  function updatePageInfo() {
+    const totalPages = Math.ceil(filteredTransactions.length / ITEMS_PER_PAGE);
+    const startItem = (currentPage - 1) * ITEMS_PER_PAGE + 1;
+    const endItem = Math.min(currentPage * ITEMS_PER_PAGE, filteredTransactions.length);
+    
+    if (filteredTransactions.length > 0) {
+      pageInfo.innerHTML = `Showing ${startItem} to ${endItem} of ${filteredTransactions.length} transactions`;
+    } else {
+      pageInfo.innerHTML = 'No transactions to display';
+    }
+  }
+  
+  // Update stats
+  function updateStats() {
+    const total = filteredTransactions.length;
+    const highRisk = filteredTransactions.filter(t => t.riskLevel?.toLowerCase() === 'high').length;
+    const mediumRisk = filteredTransactions.filter(t => t.riskLevel?.toLowerCase() === 'medium').length;
+    const lowRisk = filteredTransactions.filter(t => t.riskLevel?.toLowerCase() === 'low').length;
+    
+    totalCountSpan.textContent = total;
+    highRiskCountSpan.textContent = highRisk;
+    mediumRiskCountSpan.textContent = mediumRisk;
+    lowRiskCountSpan.textContent = lowRisk;
+  }
+  
+  // Filter transactions based on search term
+  function filterTransactions() {
+    if (!searchTerm.trim()) {
+      filteredTransactions = [...allTransactions];
+    } else {
+      const term = searchTerm.toLowerCase();
+      filteredTransactions = allTransactions.filter(t => 
+        (t.transactionId || t.id || '').toLowerCase().includes(term) ||
+        (t.vendor || '').toLowerCase().includes(term) ||
+        (t.flagReason || t.reason || '').toLowerCase().includes(term)
+      );
+    }
+    
+    currentPage = 1;
+    renderTable();
+    updatePagination();
+    updateStats();
+    
+    if (filteredTransactions.length === 0) {
+      paginationControls.style.display = 'none';
+    }
+  }
+  
+  // Load data from JSON file
+  async function loadData() {
+    try {
+      // Show loading state
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="5" class="text-center">
+            <div class="loading-spinner">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <p class="mt-2 text-muted">Loading transaction data...</p>
+            </div>
+          </td>
+        </tr>
+      `;
+      paginationControls.style.display = 'none';
+      statsFooter.style.display = 'none';
+      
+      // Fetch data from data/data.json
+      const response = await fetch('data/data.json');
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      // Handle different possible JSON structures
+      if (data.transactions && Array.isArray(data.transactions)) {
+        allTransactions = data.transactions;
+      } else if (Array.isArray(data)) {
+        allTransactions = data;
+      } else {
+        allTransactions = [];
+        console.warn('Unexpected JSON structure:', data);
+      }
+      
+      // Ensure each transaction has required fields
+      allTransactions = allTransactions.map(t => ({
+        transactionId: t.transactionId || t.id || `TX${Math.floor(Math.random() * 10000)}`,
+        vendor: t.vendor || t.merchant || 'Unknown',
+        amount: typeof t.amount === 'number' ? t.amount : parseFloat(t.amount) || 0,
+        riskLevel: t.riskLevel || t.risk || 'low',
+        flagReason: t.flagReason || t.reason || t.description || 'No flag reason provided'
+      }));
+      
+      filteredTransactions = [...allTransactions];
+      
+      // Update UI
+      renderTable();
+      updatePagination();
+      updateStats();
+      statsFooter.style.display = 'flex';
+      
+    } catch (error) {
+      console.error('Error loading data:', error);
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="5" class="text-center">
+            <div class="empty-state">
+              <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+              <p class="mb-0 mt-2"><strong>Error loading data</strong></p>
+              <small class="text-muted">${error.message}</small>
+              <div class="mt-3">
+                <button class="btn btn-primary btn-sm" onclick="location.reload()">
+                  <i class="bi bi-arrow-repeat"></i> Retry
+                </button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `;
+      paginationControls.style.display = 'none';
+      statsFooter.style.display = 'none';
+    }
+  }
+  
+  // Search input event listener
+  searchInput.addEventListener('input', (e) => {
+    searchTerm = e.target.value;
+    filterTransactions();
+  });
+  
+  // Refresh button
+  refreshBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    searchTerm = '';
+    loadData();
+  });
+  
+  // Initial load
+  loadData();
+</script>
+
+<!-- Sample data.json content - Create this file at data/data.json -->
+<!--
+Sample data/data.json content:
+
+{
+  "transactions": [
+    {
+      "transactionId": "TX1032",
+      "vendor": "ABC Consulting",
+      "amount": 48500,
+      "riskLevel": "high",
+      "flagReason": "Large Amount"
+    },
+    {
+      "transactionId": "TX1099",
+      "vendor": "Global IT Solutions",
+      "amount": 12200,
+      "riskLevel": "medium",
+      "flagReason": "Duplicate Invoice"
+    },
+    {
+      "transactionId": "TX1124",
+      "vendor": "Metro Supplies",
+      "amount": 6700,
+      "riskLevel": "high",
+      "flagReason": "Unusual Vendor"
+    },
+    {
+      "transactionId": "TX1156",
+      "vendor": "TechCorp International",
+      "amount": 2350,
+      "riskLevel": "low",
+      "flagReason": "Normal Transaction"
+    },
+    {
+      "transactionId": "TX1189",
+      "vendor": "Premier Logistics",
+      "amount": 15750,
+      "riskLevel": "medium",
+      "flagReason": "Unusual Time Pattern"
+    },
+    {
+      "transactionId": "TX1201",
+      "vendor": "Coastal Trading",
+      "amount": 89200,
+      "riskLevel": "high",
+      "flagReason": "Amount Exceeds Threshold"
+    },
+    {
+      "transactionId": "TX1234",
+      "vendor": "Sunrise Enterprises",
+      "amount": 3450,
+      "riskLevel": "low",
+      "flagReason": "Approved Vendor"
+    },
+    {
+      "transactionId": "TX1267",
+      "vendor": "Quantum Systems",
+      "amount": 28400,
+      "riskLevel": "medium",
+      "flagReason": "New Vendor Relationship"
+    },
+    {
+      "transactionId": "TX1290",
+      "vendor": "Harbor Consulting",
+      "amount": 52300,
+      "riskLevel": "high",
+      "flagReason": "Suspicious Pattern Detected"
+    },
+    {
+      "transactionId": "TX1323",
+      "vendor": "Metro Supplies",
+      "amount": 1850,
+      "riskLevel": "low",
+      "flagReason": "Recurring Expense"
+    }
+  ]
+}
+-->
+</body>
+</html>
